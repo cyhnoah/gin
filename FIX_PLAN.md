@@ -26,17 +26,29 @@
 
 ## 二、执行计划
 
-1. **主攻 #3786**（header大小写不敏感，零撞车、有真实生产价值）：
-   - 分支：`fix/3786-header-case-insensitive`
-   - 改动：`binding/header.go` + `binding/binding_test.go`
-   - 本地验证：`go test ./binding/...`
-2. 备选战场：`gin-contrib/sse` 的 #4280（若其PR停滞可跟进改进）。
-3. 每完成一个PR，回本文件更新 PR Status 列。
+1. ~~主攻 #4309~~ → 复核发现 master 已含修复测试，改选 **#3786**（已完成，见 PR #4968）。
+2. **第二目标 #3495**（query/form 解析错误缺字段名，零撞车）：
+   - 分支：`fix/3495-parse-field-error`
+   - 改动：`binding/form_mapping.go` 新增 `ParseFieldError` 包装 + `form_mapping_test.go`
+   - 已提交 PR：#4969
+3. 备选战场：`gin-contrib/sse` 的 #4280（若其PR停滞可跟进改进）。
+4. 每完成一个PR，回本文件更新 PR Status 列。
+
+### 二次核查结论（2026-12-09，均经代码/评论验证）
+
+| Issue | 核查结果 | 决定 |
+|-------|---------|------|
+| #4032 | 与 #3919 同类，修复PR #3933 已合并 | 放弃 |
+| #4218 | 根因在上游 go-playground/validator#1315，非 gin bug | 放弃 |
+| #3747 | 社区方向是"用户侧加错误处理中间件"，改动争议大 | 放弃 |
+| #3768 | 用户tag拼写错误（from/form），gin无法感知 | 放弃 |
+| #4944 | 已有PR #4945 待review；本机PR的lint失败均为该存量CI问题 | 不重复提PR，已在自己PR下留言说明 |
 
 ## 三、进度追踪
 
 | Issue | 分支 | PR | CI | PR Status |
 |-------|------|----|----|-----------|
-| #3786 | fix/3786-header-case-insensitive | [PR #4968](https://github.com/gin-gonic/gin/pull/4968) | ⏳ 监控中 | 🔄 MR中 |
+| #3786 | fix/3786-header-case-insensitive | [PR #4968](https://github.com/gin-gonic/gin/pull/4968) | lint/Trivy=存量CI故障(#4944) | 🔄 MR中 |
+| #3495 | fix/3495-parse-field-error | [PR #4969](https://github.com/gin-gonic/gin/pull/4969) | 同上预期 | 🔄 MR中 |
 
 - 2026-12-09：本地 `go test ./binding/...`（go1.27.4）全绿；`go vet`、`gofmt` 干净；因 github.com 直连被重置，分支与提交通过 Contents API 推送。
